@@ -9,4 +9,20 @@ public class Post {
     private int likes;
     private LocalDateTime createdAt;
     private Profile author;
+
+    // Constructor with main attributes
+    public Post(Profile author, String content) {
+        this.id = nextId++;
+        this.author = author;
+        this.content = content;
+        this.likes = 0;
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public Post(Profile author, String content, int likes) {
+        this(author, content);
+        this.likes = Math.max(0, likes);
+    }
+
 }
+
