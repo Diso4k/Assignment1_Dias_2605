@@ -45,5 +45,27 @@ public class Post {
     public Profile getAuthor() { return author; }
     public void setAuthor(Profile author) { this.author = author; }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Post post = (Post) o;
+        return Objects.equals(content, post.content)
+                && Objects.equals(author.getUsername(), post.author.getUsername());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(content, author.getUsername());
+    }
+
+    @Override
+    public String toString() {
+        DateTimeFormatter f = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+        return "Post #" + id + " by @" + author.getUsername()
+                + " [" + createdAt.format(f) + "]: \"" + content + "\" (likes: " + likes + ")";
+    }
+}
+
 }
 
