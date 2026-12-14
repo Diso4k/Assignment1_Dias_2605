@@ -23,6 +23,27 @@ public class Post {
         this(author, content);
         this.likes = Math.max(0, likes);
     }
+    public void like() {
+        likes++;
+    }
+
+    public void unlike() {
+        if (likes > 0) {
+            likes--;
+        }
+    }
+    public int getId() { return id; }
+
+    public String getContent() { return content; }
+    public void setContent(String content) { this.content = content; }
+
+    public int getLikes() { return likes; }
+    public void setLikes(int likes) { this.likes = Math.max(0, likes); }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+
+    public Profile getAuthor() { return author; }
+    public void setAuthor(Profile author) { this.author = author; }
 
 }
 
