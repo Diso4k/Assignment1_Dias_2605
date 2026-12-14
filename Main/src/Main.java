@@ -1,83 +1,152 @@
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 public class Main {
     public static void main(String[] args) {
-        // 1. Create the social network
-        SocialNetwork network = new SocialNetwork("Connectly", "www.connectly.com");
+        SocialNetwork network = DataPool.createSampleNetwork();
 
-        // 2. Create profiles (instances of Profile)
-        Profile alice = new Profile("alice_k", "Alice Karim", "Photographer and traveler", 22);
-        Profile bob = new Profile("bob99", "Bob Smith", "Gamer. Coffee lover.", 25);
-        Profile carol = new Profile("carol_dev", "Carol Nur", "Java developer", 21);
-        Profile duplicate = new Profile("alice_k", "Alice Clone"); // same username as alice
-
-        // 3. Register profiles in the network
-        network.registerProfile(alice);
-        network.registerProfile(bob);
-        network.registerProfile(carol);
-        System.out.println("Registering duplicate username 'alice_k': "
-                + network.registerProfile(duplicate));
-
-        // 4. Create posts
-        Post p1 = alice.createPost("Sunset in Astana today!");
-        Post p2 = bob.createPost("New game just dropped, who's playing?");
-        Post p3 = carol.createPost("Finished my first Java project!");
-        Post p4 = carol.createPost("OOP is fun: classes, objects, inheritance.");
-
-        // 5. Likes and follows
-        for (int i = 0; i < 5; i++) p1.like();
-        for (int i = 0; i < 2; i++) p2.like();
-        for (int i = 0; i < 9; i++) p3.like();
-        p4.like();
-        p4.unlike();
-
-        bob.follow(alice);
-        carol.follow(alice);
-        alice.follow(carol);
-        alice.follow(alice); // ignored: can't follow yourself
-
-        // 6. Output objects to console
-        System.out.println("\n=== Network ===");
+        // 1. Data pool
+        printHeader("1. DATA POOL");
         System.out.println(network);
+        printProfiles(network.getProfiles());
+        printPosts(network.getAllPosts(), 100);
 
-        System.out.println("\n=== Profiles ===");
+        // 2. Polymorphism: the same method call behaves differently for each class
+        printHeader("2. POLYMORPHISM");
+        for (Post post : network.getAllPosts()) {
+            System.out.printf("%-6s | engagement = %7.2f | %s%n",
+                    post.getPostType(), post.calculateEngagementScore(), post.getContent());
+        }
+        System.out.println();
         for (Profile p : network.getProfiles()) {
-            System.out.println(p);
+            System.out.printf("%-8s | influence = %7.2f | @%s%n",
+                    p.getProfileType(), p.getInfluenceScore(), p.getUsername());
+        }
+        System.out.println();
+        for (Post post : network.filterPostsByAuthor("alice_k")) {
+            if (post instanceof PhotoPost) {
+                System.out.println("Photo file of post #" + post.getId() + ": "
+                        + ((PhotoPost) post).getImageUrl());
+            }
         }
 
-        System.out.println("\n=== Posts ===");
-        System.out.println(p1);
-        System.out.println(p2);
-        System.out.println(p3);
-        System.out.println(p4);
+        // 3. Encapsulation: private data is protected by validation and read-only views
+        printHeader("3. ENCAPSULATION");
+        Profile alice = network.findProfile("alice_k");
+        try {
+            network.getProfiles().add(new Profile("hacker", "Hacker"));
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Cannot add to the profile list directly (read-only view)");
+        }
+        try {
+            alice.getPosts().clear();
+        } catch (UnsupportedOperationException e) {
+            System.out.println("Cannot clear the posts list directly (read-only view)");
+        }
+        try {
+            alice.setAge(5);
+        } catch (IllegalArgumentException e) {
+            System.out.println("setAge(5) rejected: " + e.getMessage());
+        }
+        try {
+            alice.getPosts().get(0).setLikes(-10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("setLikes(-10) rejected: " + e.getMessage());
+        }
+        try {
+            new TextPost(alice, "   ");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Empty post rejected: " + e.getMessage());
+        }
+        boolean added = network.registerProfile(new BusinessProfile("alice_k", "Alice Shop",
+                "Fake", 30, "Fake LLC", "Other"));
+        System.out.println("Registering a business profile with a taken username: " + added);
 
-        // 7. Compare objects
-        System.out.println("\n=== Comparisons ===");
-        System.out.println("p3 more popular than p1? " + p3.isMorePopularThan(p1));
-        System.out.println("p2 more popular than p1? " + p2.isMorePopularThan(p1));
-        System.out.println("alice equals duplicate (same username)? " + alice.equals(duplicate));
-        System.out.println("alice equals bob? " + alice.equals(bob));
-        System.out.println("Total likes: alice=" + alice.getTotalLikes()
-                + ", bob=" + bob.getTotalLikes()
-                + ", carol=" + carol.getTotalLikes());
+        // 4. equals() and hashCode()
+        printHeader("4. EQUALS AND HASHCODE");
+        TextPost t1 = new TextPost(alice, "Hello world");
+        TextPost t2 = new TextPost(alice, "Hello world");
+        PhotoPost ph = new PhotoPost(alice, "Hello world", "hello.jpg", "None");
+        System.out.println("Two text posts with same author and content equal? " + t1.equals(t2));
+        System.out.println("Same hashCode? " + (t1.hashCode() == t2.hashCode()));
+        System.out.println("Text post equals photo post with same text? " + t1.equals(ph));
 
-        Profile moreLiked = carol.getTotalLikes() > alice.getTotalLikes() ? carol : alice;
-        System.out.println("Profile with more total likes: @" + moreLiked.getUsername());
+        Set<Post> uniquePosts = new HashSet<>();
+        uniquePosts.add(t1);
+        uniquePosts.add(t2);
+        uniquePosts.add(ph);
+        System.out.println("Posts added to a HashSet: 3, stored: " + uniquePosts.size());
 
-        System.out.println("Most liked post in network: " + network.getMostLikedPost());
-        System.out.println("Most followed profile: @" + network.getMostFollowedProfile().getUsername());
+        Profile plain = new Profile("star_singer", "Fake Singer");
+        Profile verified = network.findProfile("star_singer");
+        System.out.println("Plain profile equals verified profile (same username)? "
+                + plain.equals(verified));
 
-        // 8. Setters in action
-        System.out.println("\n=== Using setters ===");
-        bob.setBio("Gamer. Streamer. Coffee lover.");
-        bob.setAge(26);
-        p2.setContent("New game just dropped, who's playing tonight?");
-        network.setName("Connectly 2.0");
-        System.out.println(bob);
-        System.out.println(p2);
-        System.out.println(network);
+        // 5. Filtering
+        printHeader("5. FILTERING");
+        System.out.println("Posts with at least 50 likes:");
+        printPosts(network.filterPostsByMinLikes(50), 100);
+        System.out.println("\nVideo posts:");
+        printPosts(network.filterPostsByType("video"), 100);
+        System.out.println("\nPosts of carol_dev:");
+        printPosts(network.filterPostsByAuthor("carol_dev"), 100);
+        System.out.println("\nProfiles aged 19-22:");
+        printProfiles(network.filterProfilesByAge(19, 22));
+        System.out.println("\nBusiness profiles:");
+        printProfiles(network.filterProfilesByType("business"));
 
-        // 9. Search
-        System.out.println("\n=== Search ===");
-        Profile found = network.findProfile("CAROL_DEV");
-        System.out.println("Found: " + (found != null ? found.getDisplayName() : "nobody"));
+        // 6. Searching
+        printHeader("6. SEARCHING");
+        System.out.println("Posts containing 'java':");
+        printPosts(network.searchPostsByKeyword("java"), 100);
+        System.out.println("\nProfiles matching 'news':");
+        printProfiles(network.searchProfilesByName("news"));
+        System.out.println("\nProfiles matching 'DEV':");
+        printProfiles(network.searchProfilesByName("DEV"));
+        System.out.println("\nProfiles matching 'zzz': " + network.searchProfilesByName("zzz").size()
+                + " found");
+
+        // 7. Sorting
+        printHeader("7. SORTING");
+        System.out.println("Top 5 posts by likes:");
+        printPosts(network.sortPostsByLikes(), 5);
+        System.out.println("\nTop 5 posts by engagement score:");
+        printPosts(network.sortPostsByEngagement(), 5);
+        System.out.println("\n5 newest posts:");
+        printPosts(network.sortPostsByDate(true), 5);
+        System.out.println("\nProfiles by followers:");
+        printProfiles(network.sortProfilesByFollowers());
+        System.out.println("\nProfiles by influence:");
+        printProfiles(network.sortProfilesByInfluence());
+        System.out.println("\nProfiles by username (A-Z):");
+        printProfiles(network.sortProfilesByUsername());
+    }
+
+    private static void printHeader(String title) {
+        System.out.println("\n==================== " + title + " ====================");
+    }
+
+    private static void printPosts(List<Post> posts, int max) {
+        int count = 0;
+        for (Post post : posts) {
+            if (count == max) {
+                break;
+            }
+            System.out.println(post);
+            count++;
+        }
+        if (posts.isEmpty()) {
+            System.out.println("(nothing found)");
+        }
+    }
+
+    private static void printProfiles(List<Profile> profiles) {
+        for (Profile p : profiles) {
+            System.out.println(p);
+        }
+        if (profiles.isEmpty()) {
+            System.out.println("(nothing found)");
+        }
     }
 }
