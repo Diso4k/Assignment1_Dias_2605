@@ -11,7 +11,7 @@ public class Profile {
     private List<Profile> following;
     private List<Profile> followers;
 
-    //attributes
+    // Constructor with all attributes
     public Profile(String username, String displayName, String bio, int age) {
         this.username = username;
         this.displayName = displayName;
@@ -22,11 +22,12 @@ public class Profile {
         this.followers = new ArrayList<>();
     }
 
+    // Constructor with minimal info
     public Profile(String username, String displayName) {
         this(username, displayName, "", 18);
     }
 
-//methods
+    // ----- Methods -----
     public Post createPost(String content) {
         Post post = new Post(this, content);
         posts.add(post);
@@ -54,7 +55,8 @@ public class Profile {
         }
         return total;
     }
-    //getter and setters
+
+    //Getters and setters
     public String getUsername() { return username; }
     public void setUsername(String username) { this.username = username; }
 
@@ -71,8 +73,6 @@ public class Profile {
     public List<Profile> getFollowing() { return following; }
     public List<Profile> getFollowers() { return followers; }
 
-    // ----- equals / hashCode / toString -----
-    // Profiles are equal if they have the same username
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -93,5 +93,4 @@ public class Profile {
                 + ", followers: " + followers.size()
                 + ", following: " + following.size();
     }
-}
 }

@@ -1,6 +1,5 @@
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SocialNetwork {
     private String name;
@@ -13,7 +12,7 @@ public class SocialNetwork {
         this.profiles = new ArrayList<>();
     }
 
-    // ----- Methods -----
+    //Methods
     public boolean registerProfile(Profile profile) {
         if (profiles.contains(profile)) {
             return false; // username already taken
@@ -61,7 +60,7 @@ public class SocialNetwork {
         return total;
     }
 
-    // ----- Getters and setters -----
+    //Getters and setters
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 
@@ -76,4 +75,3 @@ public class SocialNetwork {
                 + ", posts: " + getTotalPosts();
     }
 }
-or;

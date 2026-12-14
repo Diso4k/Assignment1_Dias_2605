@@ -4,13 +4,14 @@ import java.util.Objects;
 
 public class Post {
     private static int nextId = 1;
+
     private int id;
     private String content;
     private int likes;
     private LocalDateTime createdAt;
     private Profile author;
 
-    // Constructor with main attributes
+    //attributes
     public Post(Profile author, String content) {
         this.id = nextId++;
         this.author = author;
@@ -23,6 +24,8 @@ public class Post {
         this(author, content);
         this.likes = Math.max(0, likes);
     }
+
+    // ----- Methods -----
     public void like() {
         likes++;
     }
@@ -32,6 +35,12 @@ public class Post {
             likes--;
         }
     }
+
+    public boolean isMorePopularThan(Post other) {
+        return this.likes > other.likes;
+    }
+
+    //Getters and setters
     public int getId() { return id; }
 
     public String getContent() { return content; }
@@ -66,6 +75,3 @@ public class Post {
                 + " [" + createdAt.format(f) + "]: \"" + content + "\" (likes: " + likes + ")";
     }
 }
-
-}
-
