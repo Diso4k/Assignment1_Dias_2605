@@ -19,7 +19,6 @@ public class TextPost extends Post {
         return "TEXT";
     }
 
-    // A text post is worth exactly its likes
     @Override
     public double calculateEngagementScore() {
         return getLikes();

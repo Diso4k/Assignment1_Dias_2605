@@ -6,13 +6,11 @@ public class Main {
     public static void main(String[] args) {
         SocialNetwork network = DataPool.createSampleNetwork();
 
-        // 1. Data pool
         printHeader("1. DATA POOL");
         System.out.println(network);
         printProfiles(network.getProfiles());
         printPosts(network.getAllPosts(), 100);
 
-        // 2. Polymorphism: the same method call behaves differently for each class
         printHeader("2. POLYMORPHISM");
         for (Post post : network.getAllPosts()) {
             System.out.printf("%-6s | engagement = %7.2f | %s%n",
@@ -31,7 +29,6 @@ public class Main {
             }
         }
 
-        // 3. Encapsulation: private data is protected by validation and read-only views
         printHeader("3. ENCAPSULATION");
         Profile alice = network.findProfile("alice_k");
         try {
@@ -63,7 +60,6 @@ public class Main {
                 "Fake", 30, "Fake LLC", "Other"));
         System.out.println("Registering a business profile with a taken username: " + added);
 
-        // 4. equals() and hashCode()
         printHeader("4. EQUALS AND HASHCODE");
         TextPost t1 = new TextPost(alice, "Hello world");
         TextPost t2 = new TextPost(alice, "Hello world");
@@ -83,7 +79,6 @@ public class Main {
         System.out.println("Plain profile equals verified profile (same username)? "
                 + plain.equals(verified));
 
-        // 5. Filtering
         printHeader("5. FILTERING");
         System.out.println("Posts with at least 50 likes:");
         printPosts(network.filterPostsByMinLikes(50), 100);

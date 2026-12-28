@@ -19,7 +19,6 @@ public class VerifiedProfile extends Profile {
         return "VERIFIED";
     }
 
-    // Verified accounts have double influence
     @Override
     public double getInfluenceScore() {
         return super.getInfluenceScore() * 2.0;

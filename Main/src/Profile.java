@@ -14,7 +14,6 @@ public class Profile {
     private final List<Profile> following;
     private final List<Profile> followers;
 
-    // Constructor with all attributes
     public Profile(String username, String displayName, String bio, int age) {
         requireText(username, "Username");
         requireText(displayName, "Display name");
@@ -28,12 +27,11 @@ public class Profile {
         this.followers = new ArrayList<>();
     }
 
-    // Constructor with minimal info
+
     public Profile(String username, String displayName) {
         this(username, displayName, "", 18);
     }
 
-    // ----- Methods -----
     public TextPost createPost(String content) {
         TextPost post = new TextPost(this, content);
         publish(post);
@@ -52,7 +50,6 @@ public class Profile {
         return post;
     }
 
-    /** Adds an already created post to this profile (only the author can publish it). */
     public void publish(Post post) {
         if (post.getAuthor() != this) {
             throw new IllegalArgumentException("A profile can only publish its own posts");
@@ -87,7 +84,6 @@ public class Profile {
         return total;
     }
 
-    // ----- Polymorphic methods: child profiles override them -----
     public String getProfileType() {
         return "PERSONAL";
     }
@@ -96,7 +92,6 @@ public class Profile {
         return followers.size() + getTotalLikes() * 0.5;
     }
 
-    // ----- Getters and setters -----
     public String getUsername() { return username; }
 
     public String getDisplayName() { return displayName; }
@@ -114,12 +109,10 @@ public class Profile {
         this.age = age;
     }
 
-    // Encapsulation: outside code gets read-only views and cannot break our lists
     public List<Post> getPosts() { return Collections.unmodifiableList(posts); }
     public List<Profile> getFollowing() { return Collections.unmodifiableList(following); }
     public List<Profile> getFollowers() { return Collections.unmodifiableList(followers); }
 
-    // ----- Validation helpers -----
     private static void requireText(String value, String fieldName) {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(fieldName + " cannot be empty");
@@ -132,8 +125,6 @@ public class Profile {
         }
     }
 
-    // ----- equals / hashCode / toString -----
-    // Profiles are equal if they are the same type and have the same username
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

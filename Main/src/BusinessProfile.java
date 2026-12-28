@@ -30,10 +30,14 @@ public class BusinessProfile extends Profile {
         return "BUSINESS";
     }
 
-    // Business accounts reach 50% more people
     @Override
     public double getInfluenceScore() {
         return super.getInfluenceScore() * 1.5;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), companyName);
     }
 
     @Override
@@ -41,11 +45,6 @@ public class BusinessProfile extends Profile {
         if (!super.equals(o)) return false;
         BusinessProfile other = (BusinessProfile) o;
         return companyName.equals(other.companyName);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), companyName);
     }
 
     @Override

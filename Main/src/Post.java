@@ -2,11 +2,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
-/**
- * Abstract parent of all post types (TextPost, PhotoPost, VideoPost).
- * It cannot be instantiated directly: each child defines its own type
- * and its own way to calculate engagement (polymorphism).
- */
+
 public abstract class Post implements Likeable, Comparable<Post> {
     private static int nextId = 1;
 
@@ -35,12 +31,12 @@ public abstract class Post implements Likeable, Comparable<Post> {
         this.likes = 0;
     }
 
-    // ----- Abstract methods: every child MUST implement them -----
+
     public abstract String getPostType();
 
     public abstract double calculateEngagementScore();
 
-    // ----- Likeable -----
+
     @Override
     public void like() {
         likes++;
@@ -63,7 +59,7 @@ public abstract class Post implements Likeable, Comparable<Post> {
         return this.likes > other.likes;
     }
 
-    // ----- Getters and setters (with validation = encapsulation) -----
+
     public int getId() { return id; }
 
     public Profile getAuthor() { return author; }
@@ -90,15 +86,13 @@ public abstract class Post implements Likeable, Comparable<Post> {
         }
     }
 
-    // ----- Comparable: natural order = oldest first -----
+
     @Override
     public int compareTo(Post other) {
         int byDate = createdAt.compareTo(other.createdAt);
         return byDate != 0 ? byDate : Integer.compare(id, other.id);
     }
 
-    // ----- equals / hashCode / toString -----
-    // Two posts are equal if they are the same type, have the same author and the same content
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

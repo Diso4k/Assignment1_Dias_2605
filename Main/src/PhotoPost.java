@@ -29,7 +29,6 @@ public class PhotoPost extends Post {
         return "PHOTO";
     }
 
-    // Photos get more attention than text: likes are worth double
     @Override
     public double calculateEngagementScore() {
         return getLikes() * 2.0;

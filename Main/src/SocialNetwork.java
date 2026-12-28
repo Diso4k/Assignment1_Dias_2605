@@ -66,7 +66,6 @@ public class SocialNetwork {
         return getAllPosts().size();
     }
 
-    // ----- Filtering -----
     public List<Post> filterPostsByMinLikes(int minLikes) {
         List<Post> result = new ArrayList<>();
         for (Post post : getAllPosts()) {
@@ -117,8 +116,6 @@ public class SocialNetwork {
         return result;
     }
 
-    // ----- Searching -----
-    /** Finds posts whose text contains the keyword (ignoring upper/lower case). */
     public List<Post> searchPostsByKeyword(String keyword) {
         List<Post> result = new ArrayList<>();
         if (keyword == null || keyword.trim().isEmpty()) {
@@ -133,7 +130,6 @@ public class SocialNetwork {
         return result;
     }
 
-    /** Finds profiles whose username or display name contains the text. */
     public List<Profile> searchProfilesByName(String text) {
         List<Profile> result = new ArrayList<>();
         if (text == null || text.trim().isEmpty()) {
@@ -149,8 +145,6 @@ public class SocialNetwork {
         return result;
     }
 
-    // ----- Sorting -----
-    // Every method returns a NEW sorted list, the network's own data stays untouched.
     public List<Post> sortPostsByLikes() {
         List<Post> sorted = getAllPosts();
         sorted.sort(Comparator.comparingInt(Post::getLikes).reversed());
@@ -190,14 +184,12 @@ public class SocialNetwork {
         return sorted;
     }
 
-    // ----- Getters and setters -----
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 
     public String getWebsite() { return website; }
     public void setWebsite(String website) { this.website = website; }
 
-    // Encapsulation: read-only view, profiles can only be added through registerProfile()
     public List<Profile> getProfiles() { return Collections.unmodifiableList(profiles); }
 
     @Override

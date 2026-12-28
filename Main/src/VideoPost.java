@@ -31,7 +31,7 @@ public class VideoPost extends Post {
         return "VIDEO";
     }
 
-    // Videos are the most engaging: likes are worth triple, plus a bonus for watch time
+
     @Override
     public double calculateEngagementScore() {
         return getLikes() * 3.0 + durationSeconds / 60.0;

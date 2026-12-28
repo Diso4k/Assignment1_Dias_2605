@@ -1,19 +1,11 @@
 import java.time.LocalDateTime;
-
-/**
- * The data pool: builds a ready-to-use social network with
- * profiles of different types and posts of different types.
- */
 public class DataPool {
 
     private DataPool() {
-        // utility class, no objects needed
     }
-
+//entering data by AI
     public static SocialNetwork createSampleNetwork() {
         SocialNetwork network = new SocialNetwork("Connectly", "www.connectly.com");
-
-        // ----- Profiles (3 different classes) -----
         Profile alice = new Profile("alice_k", "Alice Karim", "Photographer and traveler", 22);
         Profile bob = new Profile("bob99", "Bob Smith", "Gamer. Coffee lover.", 25);
         Profile carol = new Profile("carol_dev", "Carol Nur", "Java developer", 21);
@@ -33,7 +25,6 @@ public class DataPool {
             network.registerProfile(p);
         }
 
-        // ----- Posts (3 different classes) -----
         add(alice, new PhotoPost(alice, "Sunset in Astana today!", "sunset.jpg", "Warm", time(20, 10)), 45);
         add(alice, new TextPost(alice, "Looking for tips on travel photography", time(22, 9)), 12);
         add(alice, new PhotoPost(alice, "Morning at the city center", "morning.jpg", "Clarendon", time(24, 8)), 30);
@@ -63,7 +54,6 @@ public class DataPool {
         add(news, new TextPost(news, "Breaking: city marathon starts this Sunday", time(27, 6)), 120);
         add(news, new VideoPost(news, "Weekly news summary", "weekly.mp4", 900, time(27, 18)), 95);
 
-        // ----- Follows -----
         for (Profile p : new Profile[]{alice, bob, carol, erlan, dana}) {
             p.follow(star);
         }
