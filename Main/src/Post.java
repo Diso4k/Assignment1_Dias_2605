@@ -2,56 +2,110 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 
-public class Post {
+/**
+ * Abstract parent of all post types (TextPost, PhotoPost, VideoPost).
+ * It cannot be instantiated directly: each child defines its own type
+ * and its own way to calculate engagement (polymorphism).
+ */
+public abstract class Post implements Likeable, Comparable<Post> {
     private static int nextId = 1;
-    private int id;
+
+    private final int id;
+    private final Profile author;
+    private final LocalDateTime createdAt;
     private String content;
     private int likes;
-    private LocalDateTime createdAt;
-    private Profile author;
 
-    // Constructor with main attributes
-    public Post(Profile author, String content) {
+    protected Post(Profile author, String content) {
+        this(author, content, LocalDateTime.now());
+    }
+
+    protected Post(Profile author, String content, LocalDateTime createdAt) {
+        if (author == null) {
+            throw new IllegalArgumentException("Author cannot be null");
+        }
+        if (createdAt == null) {
+            throw new IllegalArgumentException("Creation time cannot be null");
+        }
+        validateContent(content);
         this.id = nextId++;
         this.author = author;
-        this.content = content;
+        this.content = content.trim();
+        this.createdAt = createdAt;
         this.likes = 0;
-        this.createdAt = LocalDateTime.now();
     }
 
-    public Post(Profile author, String content, int likes) {
-        this(author, content);
-        this.likes = Math.max(0, likes);
-    }
+    // ----- Abstract methods: every child MUST implement them -----
+    public abstract String getPostType();
+
+    public abstract double calculateEngagementScore();
+
+    // ----- Likeable -----
+    @Override
     public void like() {
         likes++;
     }
 
+    @Override
     public void unlike() {
         if (likes > 0) {
             likes--;
         }
     }
+
+    @Override
+    public int getLikes() {
+        return likes;
+    }
+
+    /** Returns true if this post has more likes than the other one. */
+    public boolean isMorePopularThan(Post other) {
+        return this.likes > other.likes;
+    }
+
+    // ----- Getters and setters (with validation = encapsulation) -----
     public int getId() { return id; }
 
-    public String getContent() { return content; }
-    public void setContent(String content) { this.content = content; }
-
-    public int getLikes() { return likes; }
-    public void setLikes(int likes) { this.likes = Math.max(0, likes); }
+    public Profile getAuthor() { return author; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
 
-    public Profile getAuthor() { return author; }
-    public void setAuthor(Profile author) { this.author = author; }
+    public String getContent() { return content; }
 
+    public void setContent(String content) {
+        validateContent(content);
+        this.content = content.trim();
+    }
+
+    public void setLikes(int likes) {
+        if (likes < 0) {
+            throw new IllegalArgumentException("Likes cannot be negative");
+        }
+        this.likes = likes;
+    }
+
+    private static void validateContent(String content) {
+        if (content == null || content.trim().isEmpty()) {
+            throw new IllegalArgumentException("Post content cannot be empty");
+        }
+    }
+
+    // ----- Comparable: natural order = oldest first -----
+    @Override
+    public int compareTo(Post other) {
+        int byDate = createdAt.compareTo(other.createdAt);
+        return byDate != 0 ? byDate : Integer.compare(id, other.id);
+    }
+
+    // ----- equals / hashCode / toString -----
+    // Two posts are equal if they are the same type, have the same author and the same content
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Post post = (Post) o;
-        return Objects.equals(content, post.content)
-                && Objects.equals(author.getUsername(), post.author.getUsername());
+        return content.equals(post.content)
+                && author.getUsername().equals(post.author.getUsername());
     }
 
     @Override
@@ -62,10 +116,7 @@ public class Post {
     @Override
     public String toString() {
         DateTimeFormatter f = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
-        return "Post #" + id + " by @" + author.getUsername()
+        return "[" + getPostType() + "] Post #" + id + " by @" + author.getUsername()
                 + " [" + createdAt.format(f) + "]: \"" + content + "\" (likes: " + likes + ")";
     }
 }
-
-}
-
